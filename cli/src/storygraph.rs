@@ -1235,7 +1235,43 @@ pub fn list_reading() -> Result<Vec<ReadingBook>> {
   books.retain(|book| seen.insert(book.id.clone()));
 
   debug_log!("list_reading(): {} books total", books.len());
+  if books.is_empty() {
+    debug_log!("list_reading(): shelf page {}", shelf_diagnosis(&html));
+    dump_shelf(&html);
+  }
   Ok(books)
+}
+
+fn shelf_diagnosis(html: &str) -> String {
+  let doc = Html::parse_document(html);
+  let count = |css: &str| doc.select(&Selector::parse(css).expect("valid")).count();
+  let title = doc
+    .select(&Selector::parse("title").expect("valid"))
+    .next()
+    .map(|el| el.text().collect::<String>().split_whitespace().collect::<Vec<_>>().join(" "))
+    .unwrap_or_default();
+  format!(
+    "{} bytes, title \"{title}\", read-books {}, paused-books-panes {}, book-pane {}, sign-in link {}",
+    html.len(),
+    count(".read-books"),
+    count(".paused-books-panes"),
+    count(".book-pane"),
+    if count(r#"a[href*="/users/sign_in"]"#) > 0 { "yes" } else { "no" }
+  )
+}
+
+fn dump_shelf(html: &str) {
+  if !CONFIG.debug {
+    return;
+  }
+  let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.to_owned())) else {
+    return;
+  };
+  let path = dir.join("last-shelf.html");
+  match std::fs::write(&path, html) {
+    Ok(()) => debug_log!("list_reading(): saved shelf page to {}", path.display()),
+    Err(e) => debug_log!("list_reading(): cannot save shelf page: {e}"),
+  }
 }
 
 /// Returns the logged-in user's slug. Uses `user_slug` from config if set,
@@ -2283,5 +2319,21 @@ mod tests {
   #[test]
   fn find_on_shelf_reads_semibold_titles() {
     assert_eq!(find_on_shelf_in(SHELF_FIXTURE, "First Book").map(|(id, _)| id).as_deref(), Some("aaa"));
+  }
+
+  #[test]
+  fn shelf_diagnosis_summarises_page() {
+    let page = format!("<html><head><title>Currently Reading</title></head><body>{SHELF_FIXTURE}</body></html>");
+    assert_eq!(
+      shelf_diagnosis(&page),
+      format!("{} bytes, title \"Currently Reading\", read-books 1, paused-books-panes 1, book-pane 2, sign-in link no", page.len())
+    );
+  }
+
+  #[test]
+  fn shelf_diagnosis_flags_signed_out_page() {
+    let page = r#"<html><head><title>  The StoryGraph
+      </title></head><body><a href="/users/sign_in">Sign in</a></body></html>"#;
+    assert!(shelf_diagnosis(page).ends_with("title \"The StoryGraph\", read-books 0, paused-books-panes 0, book-pane 0, sign-in link yes"));
   }
 }

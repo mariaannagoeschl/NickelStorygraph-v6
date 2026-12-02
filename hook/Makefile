@@ -14,6 +14,8 @@ override QRCS     += res/nickelstorygraph.qrc
 
 include ./NickelHook/NickelHook.mk
 
+res/nickelstorygraph.rcc: $(addprefix res/,$(shell sed -n 's:.*<file>\(.*\)</file>.*:\1:p' res/nickelstorygraph.qrc))
+
 override SKIPCONFIGURE += strip
 strip:
 	$(STRIP) --strip-unneeded $(LIBRARY)
