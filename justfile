@@ -88,3 +88,10 @@ logs:
   expect -ex {[root@kobo ~]#}
   send "logread -f\r"
   interact
+
+# Check hook symbols against libnickel of a firmware image
+[group('helpers')]
+symcheck url="https://ereaderfiles.kobo.com/firmwares/kobo12/Oct2026/qt6-update-6.0.279225.zip" sha256="48b777179a79f68a5d1216e2a8ae20936f1bfacb6c5595351c9a6104b058f2ac" output="docs/2026-12-02-libnickel-6.0.279225-symbols.md" note="":
+  docker build --quiet --tag nickelstorygraph/symcheck tools/symcheck
+  docker run --rm --volume="$PWD:/src" --workdir=/src nickelstorygraph/symcheck python -m pytest -q -p no:cacheprovider tools/symcheck
+  docker run --rm --volume="$PWD:/src" --workdir=/src nickelstorygraph/symcheck python tools/symcheck/symcheck.py "{{ url }}" "{{ sha256 }}" --output "{{ output }}" --note "{{ note }}"

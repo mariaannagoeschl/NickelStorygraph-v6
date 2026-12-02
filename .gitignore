@@ -22,3 +22,10 @@ hook/res/*.png
 
 # Compiled shared library
 hook/libstorygraph.so
+
+# Symbol check firmware cache
+tools/symcheck/cache/
+__pycache__/
+
+# Plan execution workspace
+.superpowers/
