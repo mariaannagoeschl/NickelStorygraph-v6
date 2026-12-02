@@ -2,6 +2,8 @@ set dotenv-load
 
 export VERSION := "1.0.1"
 
+qt6_image := "ghcr.io/nicoverbruggen/kobuild:qt6-v0.5.3@sha256:b939301323e1bed0bf6b0bee43b8791db2efdf01231d4245c1f972d57433644a"
+
 [group('helpers')]
 default:
   @{{ just_executable() }} --list --justfile {{ justfile() }}
@@ -24,11 +26,10 @@ build-res:
     fi
   done
 
-# Build the nickel QT plugin
+# Build the nickel Qt 6 plugin inside the kobuild container
 [group('build')]
-[working-directory('hook')]
 build-hook:
-  make
+  docker run --rm --network none --volume="$PWD:/src" --workdir=/src/hook --entrypoint sh {{ qt6_image }} -ec 'make -j2 all && make strip'
 
 # Build the rust CLI
 [group('build')]
@@ -36,8 +37,13 @@ build-hook:
 build-cli:
   cargo build --release --target=arm-unknown-linux-gnueabihf
 
+nickeltc := "docker run --rm --volume=\"$PWD:$PWD\" --workdir=\"$PWD\" --volume=nickeltc-cargo-cache:/cargo/registry strayrose/nickeltc"
+
+# Build resources and CLI in the NickelTC container, then the plugin in the kobuild container
 [group('build')]
-build: build-res build-hook build-cli
+build:
+  {{ nickeltc }} just build-res build-cli
+  just build-hook
 
 # Package files into installable KoboRoot.tgz
 [group('package')]
@@ -53,10 +59,10 @@ package:
   cd ..
   rm -r KoboRoot
 
-# Build KoboRoot.tgz within NickelTC docker container
+# Build everything and package it
 [group('package')]
-build-package:
-  docker run --volume="$PWD:$PWD" --workdir="$PWD" --volume="nickeltc-cargo-cache:/cargo/registry" --rm strayrose/nickeltc just build package
+build-package: build
+  {{ nickeltc }} just package
 
 # Copy KoboRoot.tgz onto kobo device
 [group('package')]

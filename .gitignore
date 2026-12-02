@@ -29,3 +29,6 @@ __pycache__/
 
 # Plan execution workspace
 .superpowers/
+
+# Dependency files from the Qt 6 NickelHook build
+*.d
