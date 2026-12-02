@@ -26,10 +26,10 @@ build-res:
     fi
   done
 
-# Build the nickel Qt 6 plugin inside the kobuild container
+# Build the nickel Qt 6 plugin with the embedded CLI inside the kobuild container
 [group('build')]
 build-hook:
-  docker run --rm --network none --volume="$PWD:/src" --workdir=/src/hook --entrypoint sh {{ qt6_image }} -ec 'make -j2 all && make strip'
+  docker run --rm --network none --volume="$PWD:/src" --workdir=/src/hook --entrypoint sh {{ qt6_image }} -ec 'cp ../cli/target/arm-unknown-linux-gnueabihf/release/nickel-storygraph-cli res/cli && arm-kobo-linux-gnueabihf-strip --strip-unneeded res/cli && make -j2 all && make strip'
 
 # Build the rust CLI
 [group('build')]
@@ -45,29 +45,19 @@ build:
   {{ nickeltc }} just build-res build-cli
   just build-hook
 
-# Package files into installable KoboRoot.tgz
+# Package the plugin into an installable Kobo.tgz
 [group('package')]
 package:
-  #!/usr/bin/env sh
-  mkdir KoboRoot
-  cd KoboRoot
-  mkdir -p usr/local/Kobo/imageformats/ mnt/onboard/.adds/NickelStorygraph
-  cp ../hook/libstorygraph.so                                                usr/local/Kobo/imageformats/
-  cp ../cli/target/arm-unknown-linux-gnueabihf/release/nickel-storygraph-cli mnt/onboard/.adds/NickelStorygraph/cli
-  cp ../hook/res/config_example.ini                                          mnt/onboard/.adds/NickelStorygraph
-  tar -vczf ../KoboRoot.tgz . | grep '[^/]$'
-  cd ..
-  rm -r KoboRoot
+  docker run --rm --network none --volume="$PWD:/src" --workdir=/src/hook --entrypoint sh {{ qt6_image }} -ec 'make kobo && mv Kobo.tgz ../Kobo.tgz'
 
 # Build everything and package it
 [group('package')]
-build-package: build
-  {{ nickeltc }} just package
+build-package: build package
 
-# Copy KoboRoot.tgz onto kobo device
+# Copy Kobo.tgz onto kobo device
 [group('package')]
 copy-package: build-package
-  cp KoboRoot.tgz /media/$(whoami)/KOBOeReader/.kobo/
+  cp Kobo.tgz /media/$(whoami)/KOBOeReader/.kobo/
   sudo eject /media/$(whoami)/KOBOeReader/
 
 # Format all source files
@@ -81,7 +71,7 @@ format:
 clean:
   cd hook && make clean
   cd cli && cargo clean
-  rm -fv KoboRoot.tgz
+  rm -fv Kobo.tgz hook/res/cli
   for f in hook/res/*.png; do git ls-files --error-unmatch $f > /dev/null 2>&1 || rm -v $f; done
 
 # Run `logread` over ssh

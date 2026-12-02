@@ -11,8 +11,9 @@ jobs:
           ref: ${{ github.ref }} # workaround for actions/checkout#1638
       - uses: ./.forgejo/nickeltc
         with:
-          args: just build package
+          args: just build-res build-cli
+      - run: docker run --rm --network none --volume="$PWD:/src" --workdir=/src/hook --entrypoint sh ghcr.io/nicoverbruggen/kobuild:qt6-v0.5.3@sha256:b939301323e1bed0bf6b0bee43b8791db2efdf01231d4245c1f972d57433644a -ec 'cp ../cli/target/arm-unknown-linux-gnueabihf/release/nickel-storygraph-cli res/cli && arm-kobo-linux-gnueabihf-strip --strip-unneeded res/cli && make -j2 all && make strip && make kobo && mv Kobo.tgz ../Kobo.tgz'
       - uses: forgejo/upload-artifact@v5
         with:
-          name: KoboRoot.tgz
-          path: KoboRoot.tgz
+          name: Kobo.tgz
+          path: Kobo.tgz

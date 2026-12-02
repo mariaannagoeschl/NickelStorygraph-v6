@@ -5,6 +5,9 @@ constexpr char const *config = "/mnt/onboard/.adds/NickelStorygraph/config.ini";
 constexpr char const *settings = "/mnt/onboard/.adds/NickelStorygraph/settings.ini";
 constexpr char const *koboSettings = "/mnt/onboard/.kobo/Kobo/Kobo eReader.conf";
 constexpr char const *cli = "/mnt/onboard/.adds/NickelStorygraph/cli";
+constexpr char const *config_example = "/mnt/onboard/.adds/NickelStorygraph/config_example.ini";
+constexpr char const *payload_cli = ":/nickelstorygraph/payload/cli";
+constexpr char const *payload_config_example = ":/nickelstorygraph/payload/config_example.ini";
 constexpr char const *adds_directory = "/mnt/onboard/.adds/NickelStorygraph";
 
 // Cleanup target for hardcover_uninstall(): earlier builds dropped a

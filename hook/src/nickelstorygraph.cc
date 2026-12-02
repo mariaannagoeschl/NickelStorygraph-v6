@@ -19,6 +19,7 @@
 #include "menucontroller.h"
 #include "feed/feeddialog.h"
 #include "goals/goalsdialog.h"
+#include "install.h"
 #include "reading/readingdialog.h"
 #include "settings.h"
 #include "settings/settingsdialog.h"
@@ -179,7 +180,6 @@ PowerTimer *construct_PowerTimer(QString const &name, QObject *parent) {
 static struct nh_info NickelStorygraph = (struct nh_info){.name = "NickelStorygraph",
                                                          .desc = "Updates reading progress on StoryGraph",
                                                          .uninstall_flag = "/mnt/onboard/NickelStorygraph_uninstall",
-                                                         .uninstall_xflag = "/mnt/onboard/.adds/NickelStorygraph",
                                                          .failsafe_delay = 30};
 
 // clang-format off
@@ -268,6 +268,7 @@ bool hardcover_uninstall() {
   nh_delete_file(Files::config);
   nh_delete_file(Files::settings);
   nh_delete_file(Files::cli);
+  nh_delete_file(Files::config_example);
   nh_delete_dir(Files::adds_directory);
   nh_delete_file(Files::nickelmenu_config_entry);
 
@@ -443,6 +444,8 @@ void showStorygraphHomeMenu(QWidget *anchor) {
 }
 
 int nickelstorygraph_init() {
+  Install::run();
+
   void *nmHandle = dlopen("/usr/local/Kobo/imageformats/libnm.so", RTLD_NOLOAD | RTLD_LAZY);
   if (nmHandle) {
     nmMenuHook2 = reinterpret_cast<NmMenuHook2>(dlsym(nmHandle, "_nm_menu_hook2"));

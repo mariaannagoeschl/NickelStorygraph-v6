@@ -28,4 +28,8 @@
         <file>user_book_read_finished.png</file>
         <file>user_book_read_started.png</file>
     </qresource>
+    <qresource prefix="/nickelstorygraph/payload">
+        <file>cli</file>
+        <file>config_example.ini</file>
+    </qresource>
 </RCC>

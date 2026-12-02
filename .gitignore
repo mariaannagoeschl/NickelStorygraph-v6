@@ -3,6 +3,8 @@ CLAUDE.md
 PLAN.md
 plan.md
 KoboRoot.tgz
+Kobo.tgz
+hook/res/cli
 
 # Rust build output
 cli/target/
