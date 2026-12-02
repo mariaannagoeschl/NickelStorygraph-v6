@@ -9,6 +9,8 @@
 #include "files.h"
 #include "install.h"
 
+auto const registerResources = [] { Q_INIT_RESOURCE(nickelstorygraph); };
+
 namespace {
 bool ready = false;
 
@@ -49,6 +51,8 @@ auto const installFile = [](char const *resource, char const *target, QFileDevic
 
 namespace Install {
 bool run() {
+  registerResources();
+
   if (!QDir().mkpath(Files::adds_directory)) {
     nh_log("Install: cannot create %s", Files::adds_directory);
     ready = false;
