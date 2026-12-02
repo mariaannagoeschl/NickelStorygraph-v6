@@ -4,6 +4,7 @@
 #include <QSettings>
 #include <QTimer>
 
+#include "features.h"
 #include "cli.h"
 #include "settings.h"
 #include "synccontroller.h"
@@ -109,7 +110,8 @@ void SyncController::pageChanged() {
 
   lastSyncDaily = syncDaily;
 
-  if (timer == nullptr && syncDaily > 0 && queue->checkThreshold(contentId, 1)) {
+  if (timer == nullptr && syncDaily > 0 && Features::enabled(Features::Group::DailySync) &&
+      queue->checkThreshold(contentId, 1)) {
     timer = construct_PowerTimer("NickelStorygraph-alarm", this);
 
     QDateTime time = QDateTime::currentDateTime();

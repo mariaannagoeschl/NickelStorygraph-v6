@@ -15,8 +15,10 @@
 
 #include <NickelHook.h>
 
+#include "features.h"
 #include "files.h"
 #include "menucontroller.h"
+#include "native.h"
 #include "feed/feeddialog.h"
 #include "goals/goalsdialog.h"
 #include "install.h"
@@ -60,7 +62,7 @@ void (*TouchLabel__constructor)(TouchLabel *_this, QWidget *parent, QFlags<Qt::W
 void (*TouchLabel__setHitStateEnabled)(TouchLabel *_this, bool enabled);
 
 TouchLabel *construct_TouchLabel(QWidget *parent) {
-  TouchLabel *label = reinterpret_cast<TouchLabel *>(calloc(1, 2048));
+  TouchLabel *label = reinterpret_cast<TouchLabel *>(nh_native_storage("TouchLabel"));
   TouchLabel__constructor(label, parent, QFlags<Qt::WindowType>());
   return label;
 }
@@ -68,7 +70,7 @@ TouchLabel *construct_TouchLabel(QWidget *parent) {
 void (*N3ButtonLabel__constructor)(N3ButtonLabel *_this, QWidget *parent);
 
 N3ButtonLabel *construct_N3ButtonLabel(QWidget *parent) {
-  N3ButtonLabel *button = reinterpret_cast<N3ButtonLabel *>(calloc(1, 2048));
+  N3ButtonLabel *button = reinterpret_cast<N3ButtonLabel *>(nh_native_storage("N3ButtonLabel"));
   N3ButtonLabel__constructor(button, parent);
   return button;
 }
@@ -76,7 +78,7 @@ N3ButtonLabel *construct_N3ButtonLabel(QWidget *parent) {
 void (*TouchCheckBox__constructor)(TouchCheckBox *_this, QWidget *parent);
 
 TouchCheckBox *construct_TouchCheckBox(QWidget *parent) {
-  TouchCheckBox *checkbox = reinterpret_cast<TouchCheckBox *>(calloc(1, 512));
+  TouchCheckBox *checkbox = reinterpret_cast<TouchCheckBox *>(nh_native_storage("TouchCheckBox"));
   TouchCheckBox__constructor(checkbox, parent);
   return checkbox;
 }
@@ -85,7 +87,7 @@ void (*NickelTouchMenu__constructor)(NickelTouchMenu *_this, QWidget *parent, in
 void (*NickelTouchMenu__showDecoration)(NickelTouchMenu *_this, bool show);
 
 NickelTouchMenu *construct_NickelTouchMenu(QWidget *parent, int pos) {
-  NickelTouchMenu *menu = reinterpret_cast<NickelTouchMenu *>(calloc(1, 2048));
+  NickelTouchMenu *menu = reinterpret_cast<NickelTouchMenu *>(nh_native_storage("NickelTouchMenu"));
   NickelTouchMenu__constructor(menu, parent, pos);
   return menu;
 }
@@ -96,7 +98,7 @@ void (*MenuTextItem__setSelected)(MenuTextItem *_this, bool selected);
 void (*MenuTextItem__registerForTapGestures)(MenuTextItem *_this);
 
 MenuTextItem *construct_MenuTextItem(QWidget *parent, bool checkable, bool italic) {
-  MenuTextItem *item = reinterpret_cast<MenuTextItem *>(calloc(1, 1024));
+  MenuTextItem *item = reinterpret_cast<MenuTextItem *>(nh_native_storage("MenuTextItem"));
   MenuTextItem__constructor(item, parent, checkable, italic);
   return item;
 }
@@ -127,13 +129,13 @@ void (*KeyboardReceiver__constructor)(KeyboardReceiver *__this, QLineEdit *lineE
 void (*KeyboardReceiver__TextEdit_constructor)(KeyboardReceiver *__this, QTextEdit *parent, bool unknown);
 
 KeyboardReceiver *construct_KeyboardReceiver(QLineEdit *lineEdit) {
-  KeyboardReceiver *receiver = reinterpret_cast<KeyboardReceiver *>(calloc(1, 512));
+  KeyboardReceiver *receiver = reinterpret_cast<KeyboardReceiver *>(nh_native_storage("KeyboardReceiver"));
   KeyboardReceiver__constructor(receiver, lineEdit, false);
   return receiver;
 }
 
 KeyboardReceiver *construct_KeyboardReceiver(QTextEdit *textEdit) {
-  KeyboardReceiver *receiver = reinterpret_cast<KeyboardReceiver *>(calloc(1, 512));
+  KeyboardReceiver *receiver = reinterpret_cast<KeyboardReceiver *>(nh_native_storage("KeyboardReceiver"));
   KeyboardReceiver__TextEdit_constructor(receiver, textEdit, false);
   return receiver;
 }
@@ -145,7 +147,7 @@ void (*SearchKeyboardController__setGoText)(SearchKeyboardController *__this, QS
 void (*TouchLineEdit__constructor)(TouchLineEdit *__this, QWidget *parent);
 
 TouchLineEdit *construct_TouchLineEdit(QWidget *parent) {
-  TouchLineEdit *lineEdit = reinterpret_cast<TouchLineEdit *>(calloc(1, 512));
+  TouchLineEdit *lineEdit = reinterpret_cast<TouchLineEdit *>(nh_native_storage("TouchLineEdit"));
   TouchLineEdit__constructor(lineEdit, parent);
   return lineEdit;
 }
@@ -153,7 +155,7 @@ TouchLineEdit *construct_TouchLineEdit(QWidget *parent) {
 void (*SettingContainer__constructor)(SettingContainer *__this, QWidget *parent);
 
 SettingContainer *construct_SettingContainer(QWidget *parent) {
-  SettingContainer *container = reinterpret_cast<SettingContainer *>(calloc(1, 512));
+  SettingContainer *container = reinterpret_cast<SettingContainer *>(nh_native_storage("SettingContainer"));
   SettingContainer__constructor(container, parent);
   return container;
 }
@@ -162,7 +164,7 @@ void (*TouchTextEdit__constructor)(TouchTextEdit *__this, QWidget *parent);
 void (*TouchTextEdit__setCustomPlaceholderText)(TouchTextEdit *__this, QString const &text);
 
 TouchTextEdit *construct_TouchTextEdit(QWidget *parent) {
-  TouchTextEdit *touchText = reinterpret_cast<TouchTextEdit *>(calloc(1, 512));
+  TouchTextEdit *touchText = reinterpret_cast<TouchTextEdit *>(nh_native_storage("TouchTextEdit"));
   TouchTextEdit__constructor(touchText, parent);
   return touchText;
 }
@@ -172,7 +174,7 @@ void (*PowerTimer__fireAt)(PowerTimer *__this, QDateTime const &datatime);
 int (*PowerTimer__timeRemaining)(PowerTimer *__this);
 
 PowerTimer *construct_PowerTimer(QString const &name, QObject *parent) {
-  PowerTimer *timer = reinterpret_cast<PowerTimer *>(calloc(1, 512));
+  PowerTimer *timer = reinterpret_cast<PowerTimer *>(nh_native_storage("PowerTimer"));
   PowerTimer__constructor(timer, name, parent);
   return timer;
 }
@@ -184,7 +186,7 @@ static struct nh_info NickelStorygraph = (struct nh_info){.name = "NickelStorygr
 
 // clang-format off
 static struct nh_hook NickelStorygraphHook[] = {
-  { .sym = "_ZN17ReadingController9setVolumeERK6VolumeRK8Bookmark", .sym_new = "_nh_ReadingController__setVolume",       .lib = "libnickel.so.1.0.0", .out = nh_symoutptr(ReadingController__setVolume),       .desc = "The main entry point" },
+  { .sym = "_ZN17ReadingController9setVolumeERK6VolumeRK8Bookmark", .sym_new = "_nh_ReadingController__setVolume",       .lib = "libnickel.so.1.0.0", .out = nh_symoutptr(ReadingController__setVolume),       .desc = "The main entry point", .optional = true },
   { .sym = "_ZN15ReadingMenuViewC1EP7QWidgetb",                     .sym_new = "_nh_ReadingMenuView__constructor",       .lib = "libnickel.so.1.0.0", .out = nh_symoutptr(ReadingMenuView__constructor),       .desc = "Used to inject menu items", .optional = true },
   { .sym = "_ZN15ReadingMenuViewC1EP7QWidgetRK10QByteArrayb",       .sym_new = "_nh_ReadingMenuView__constructor_2",     .lib = "libnickel.so.1.0.0", .out = nh_symoutptr(ReadingMenuView__constructor_2),     .desc = "Used to inject menu items", .optional = true }, // Version 4.44+
   { .sym = "_ZN16SupportedLocales16supportedLocalesEb",             .sym_new = "_nh_SupportedLocales__supportedLocales", .lib = "libnickel.so.1.0.0", .out = nh_symoutptr(SupportedLocales__supportedLocales), .desc = "Add support for 'English (UK)'", .optional = true },
@@ -193,67 +195,67 @@ static struct nh_hook NickelStorygraphHook[] = {
 };
 
 static struct nh_dlsym NickelStorygraphDlsym[] = {
-  { .name = "_ZNK7Content5getIdEv",                                            .out = nh_symoutptr(Content__getId) },
-  { .name = "_ZNK7Content8getTitleEv",                                         .out = nh_symoutptr(Content__getTitle) },
-  { .name = "_ZNK7Content14getAttributionEv",                                  .out = nh_symoutptr(Content__getAttribution) },
+  { .name = "_ZNK7Content5getIdEv",                                            .out = nh_symoutptr(Content__getId), .optional = true },
+  { .name = "_ZNK7Content8getTitleEv",                                         .out = nh_symoutptr(Content__getTitle), .optional = true },
+  { .name = "_ZNK7Content14getAttributionEv",                                  .out = nh_symoutptr(Content__getAttribution), .optional = true },
 
-  { .name = "_ZN20MainWindowController14sharedInstanceEv",                     .out = nh_symoutptr(MainWindowController__sharedInstance) },
-  { .name = "_ZNK20MainWindowController11currentViewEv",                       .out = nh_symoutptr(MainWindowController__currentView) },
-  { .name = "_ZN20MainWindowController8pushViewEP7QWidget",                    .out = nh_symoutptr(MainWindowController__pushView) },
-  { .name = "_ZN11ReadingView25getCalculatedReadProgressEv",                   .out = nh_symoutptr(ReadingView__getCalculatedReadProgress) },
+  { .name = "_ZN20MainWindowController14sharedInstanceEv",                     .out = nh_symoutptr(MainWindowController__sharedInstance), .optional = true },
+  { .name = "_ZNK20MainWindowController11currentViewEv",                       .out = nh_symoutptr(MainWindowController__currentView), .optional = true },
+  { .name = "_ZN20MainWindowController8pushViewEP7QWidget",                    .out = nh_symoutptr(MainWindowController__pushView), .optional = true },
+  { .name = "_ZN11ReadingView25getCalculatedReadProgressEv",                   .out = nh_symoutptr(ReadingView__getCalculatedReadProgress), .optional = true },
 
-  { .name = "_ZN25ConfirmationDialogFactory15showErrorDialogERK7QStringS2_",   .out = nh_symoutptr(ConfirmationDialogFactory__showErrorDialog) },
-  { .name = "_ZN25ConfirmationDialogFactory21getConfirmationDialogEP7QWidget", .out = nh_symoutptr(ConfirmationDialogFactory__getConfirmationDialog) },
-  { .name = "_ZN18ConfirmationDialog8setTitleERK7QString",                     .out = nh_symoutptr(ConfirmationDialog__setTitle) },
-  { .name = "_ZN18ConfirmationDialog7setTextERK7QString",                      .out = nh_symoutptr(ConfirmationDialog__setText) },
-  { .name = "_ZN18ConfirmationDialog19setAcceptButtonTextERK7QString",         .out = nh_symoutptr(ConfirmationDialog__setAcceptButtonText) },
-  { .name = "_ZN18ConfirmationDialog19setRejectButtonTextERK7QString",         .out = nh_symoutptr(ConfirmationDialog__setRejectButtonText) },
-  { .name = "_ZN18ConfirmationDialog15showCloseButtonEb",                      .out = nh_symoutptr(ConfirmationDialog__showCloseButton) },
+  { .name = "_ZN25ConfirmationDialogFactory15showErrorDialogERK7QStringS2_",   .out = nh_symoutptr(ConfirmationDialogFactory__showErrorDialog), .optional = true },
+  { .name = "_ZN25ConfirmationDialogFactory21getConfirmationDialogEP7QWidget", .out = nh_symoutptr(ConfirmationDialogFactory__getConfirmationDialog), .optional = true },
+  { .name = "_ZN18ConfirmationDialog8setTitleERK7QString",                     .out = nh_symoutptr(ConfirmationDialog__setTitle), .optional = true },
+  { .name = "_ZN18ConfirmationDialog7setTextERK7QString",                      .out = nh_symoutptr(ConfirmationDialog__setText), .optional = true },
+  { .name = "_ZN18ConfirmationDialog19setAcceptButtonTextERK7QString",         .out = nh_symoutptr(ConfirmationDialog__setAcceptButtonText), .optional = true },
+  { .name = "_ZN18ConfirmationDialog19setRejectButtonTextERK7QString",         .out = nh_symoutptr(ConfirmationDialog__setRejectButtonText), .optional = true },
+  { .name = "_ZN18ConfirmationDialog15showCloseButtonEb",                      .out = nh_symoutptr(ConfirmationDialog__showCloseButton), .optional = true },
 
-  { .name = "_ZN23WirelessWorkflowManager14sharedInstanceEv",                  .out = nh_symoutptr(WirelessWorkflowManager__sharedInstance) },
-  { .name = "_ZN23WirelessWorkflowManager20isInternetAccessibleEv",            .out = nh_symoutptr(WirelessWorkflowManager__isInternetAccessible) },
-  { .name = "_ZN23WirelessWorkflowManager15connectWirelessEbb",                .out = nh_symoutptr(WirelessWorkflowManager__connectWireless) },
-  { .name = "_ZN23WirelessWorkflowManager23connectWirelessSilentlyEv",         .out = nh_symoutptr(WirelessWorkflowManager__connectWirelessSilently) },
-  { .name = "_ZN15WirelessManager14sharedInstanceEv",                          .out = nh_symoutptr(WirelessManager__sharedInstance) },
+  { .name = "_ZN23WirelessWorkflowManager14sharedInstanceEv",                  .out = nh_symoutptr(WirelessWorkflowManager__sharedInstance), .optional = true },
+  { .name = "_ZN23WirelessWorkflowManager20isInternetAccessibleEv",            .out = nh_symoutptr(WirelessWorkflowManager__isInternetAccessible), .optional = true },
+  { .name = "_ZN23WirelessWorkflowManager15connectWirelessEbb",                .out = nh_symoutptr(WirelessWorkflowManager__connectWireless), .optional = true },
+  { .name = "_ZN23WirelessWorkflowManager23connectWirelessSilentlyEv",         .out = nh_symoutptr(WirelessWorkflowManager__connectWirelessSilently), .optional = true },
+  { .name = "_ZN15WirelessManager14sharedInstanceEv",                          .out = nh_symoutptr(WirelessManager__sharedInstance), .optional = true },
 
-  { .name = "_ZN10TouchLabelC1EP7QWidget6QFlagsIN2Qt10WindowTypeEE",           .out = nh_symoutptr(TouchLabel__constructor) },
-  { .name = "_ZN10TouchLabel18setHitStateEnabledEb",                           .out = nh_symoutptr(TouchLabel__setHitStateEnabled) },
+  { .name = "_ZN10TouchLabelC1EP7QWidget6QFlagsIN2Qt10WindowTypeEE",           .out = nh_symoutptr(TouchLabel__constructor), .optional = true },
+  { .name = "_ZN10TouchLabel18setHitStateEnabledEb",                           .out = nh_symoutptr(TouchLabel__setHitStateEnabled), .optional = true },
 
-  { .name = "_ZN13N3ButtonLabelC1EP7QWidget",                                  .out = nh_symoutptr(N3ButtonLabel__constructor) },
+  { .name = "_ZN13N3ButtonLabelC1EP7QWidget",                                  .out = nh_symoutptr(N3ButtonLabel__constructor), .optional = true },
 
-  { .name = "_ZN13TouchCheckBoxC1EP7QWidget",                                  .out = nh_symoutptr(TouchCheckBox__constructor) },
+  { .name = "_ZN13TouchCheckBoxC1EP7QWidget",                                  .out = nh_symoutptr(TouchCheckBox__constructor), .optional = true },
 
-  { .name = "_ZN15NickelTouchMenuC1EP7QWidget18DecorationPosition",            .out = nh_symoutptr(NickelTouchMenu__constructor) },
-  { .name = "_ZN15NickelTouchMenu14showDecorationEb",                          .out = nh_symoutptr(NickelTouchMenu__showDecoration) },
-  { .name = "_ZN12MenuTextItemC1EP7QWidgetbb",                                 .out = nh_symoutptr(MenuTextItem__constructor) },
-  { .name = "_ZN12MenuTextItem7setTextERK7QString",                            .out = nh_symoutptr(MenuTextItem__setText) },
-  { .name = "_ZN12MenuTextItem11setSelectedEb",                                .out = nh_symoutptr(MenuTextItem__setSelected) },
-  { .name = "_ZN12MenuTextItem22registerForTapGesturesEv",                     .out = nh_symoutptr(MenuTextItem__registerForTapGestures) },
+  { .name = "_ZN15NickelTouchMenuC1EP7QWidget18DecorationPosition",            .out = nh_symoutptr(NickelTouchMenu__constructor), .optional = true },
+  { .name = "_ZN15NickelTouchMenu14showDecorationEb",                          .out = nh_symoutptr(NickelTouchMenu__showDecoration), .optional = true },
+  { .name = "_ZN12MenuTextItemC1EP7QWidgetbb",                                 .out = nh_symoutptr(MenuTextItem__constructor), .optional = true },
+  { .name = "_ZN12MenuTextItem7setTextERK7QString",                            .out = nh_symoutptr(MenuTextItem__setText), .optional = true },
+  { .name = "_ZN12MenuTextItem11setSelectedEb",                                .out = nh_symoutptr(MenuTextItem__setSelected), .optional = true },
+  { .name = "_ZN12MenuTextItem22registerForTapGesturesEv",                     .out = nh_symoutptr(MenuTextItem__registerForTapGestures), .optional = true },
 
-  { .name = "_ZN15N3DialogFactory9getDialogEP7QWidgetb",                       .out = nh_symoutptr(N3DialogFactory__getDialog) },
-  { .name = "_ZN8N3Dialog18disableCloseButtonEv",                              .out = nh_symoutptr(N3Dialog__disableCloseButton) },
-  { .name = "_ZN8N3Dialog16enableBackButtonEb",                                .out = nh_symoutptr(N3Dialog__enableBackButton) },
-  { .name = "_ZN8N3Dialog8setTitleERK7QString",                                .out = nh_symoutptr(N3Dialog__setTitle) },
-  { .name = "_ZN8N3Dialog13keyboardFrameEv",                                   .out = nh_symoutptr(N3Dialog__keyboardFrame) },
-  { .name = "_ZN8N3Dialog18enableFullViewModeEv",                              .out = nh_symoutptr(N3Dialog__enableFullViewMode) },
-  { .name = "_ZN8N3Dialog12hideKeyboardEv",                                    .out = nh_symoutptr(N3Dialog__hideKeyboard) },
-  { .name = "_ZN8N3Dialog12showKeyboardEv",                                    .out = nh_symoutptr(N3Dialog__showKeyboard) },
+  { .name = "_ZN15N3DialogFactory9getDialogEP7QWidgetb",                       .out = nh_symoutptr(N3DialogFactory__getDialog), .optional = true },
+  { .name = "_ZN8N3Dialog18disableCloseButtonEv",                              .out = nh_symoutptr(N3Dialog__disableCloseButton), .optional = true },
+  { .name = "_ZN8N3Dialog16enableBackButtonEb",                                .out = nh_symoutptr(N3Dialog__enableBackButton), .optional = true },
+  { .name = "_ZN8N3Dialog8setTitleERK7QString",                                .out = nh_symoutptr(N3Dialog__setTitle), .optional = true },
+  { .name = "_ZN8N3Dialog13keyboardFrameEv",                                   .out = nh_symoutptr(N3Dialog__keyboardFrame), .optional = true },
+  { .name = "_ZN8N3Dialog18enableFullViewModeEv",                              .out = nh_symoutptr(N3Dialog__enableFullViewMode), .optional = true },
+  { .name = "_ZN8N3Dialog12hideKeyboardEv",                                    .out = nh_symoutptr(N3Dialog__hideKeyboard), .optional = true },
+  { .name = "_ZN8N3Dialog12showKeyboardEv",                                    .out = nh_symoutptr(N3Dialog__showKeyboard), .optional = true },
 
-  { .name = "_ZN13TouchLineEditC1EP7QWidget",                                  .out = nh_symoutptr(TouchLineEdit__constructor) },
-  { .name = "_ZN16KeyboardReceiverC1EP9QLineEditb",                            .out = nh_symoutptr(KeyboardReceiver__constructor) },
-  { .name = "_ZN16KeyboardReceiverC1EP9QTextEditb",                            .out = nh_symoutptr(KeyboardReceiver__TextEdit_constructor) },
-  { .name = "_ZN13KeyboardFrame14createKeyboardE14KeyboardScriptRK7QLocale",   .out = nh_symoutptr(KeyboardFrame__createKeyboard) },
-  { .name = "_ZN24SearchKeyboardController11setReceiverEP16KeyboardReceiverb", .out = nh_symoutptr(SearchKeyboardController__setReceiver) },
-  { .name = "_ZN24SearchKeyboardController9setGoTextERK7QString",              .out = nh_symoutptr(SearchKeyboardController__setGoText) },
+  { .name = "_ZN13TouchLineEditC1EP7QWidget",                                  .out = nh_symoutptr(TouchLineEdit__constructor), .optional = true },
+  { .name = "_ZN16KeyboardReceiverC1EP9QLineEditb",                            .out = nh_symoutptr(KeyboardReceiver__constructor), .optional = true },
+  { .name = "_ZN16KeyboardReceiverC1EP9QTextEditb",                            .out = nh_symoutptr(KeyboardReceiver__TextEdit_constructor), .optional = true },
+  { .name = "_ZN13KeyboardFrame14createKeyboardE14KeyboardScriptRK7QLocale",   .out = nh_symoutptr(KeyboardFrame__createKeyboard), .optional = true },
+  { .name = "_ZN24SearchKeyboardController11setReceiverEP16KeyboardReceiverb", .out = nh_symoutptr(SearchKeyboardController__setReceiver), .optional = true },
+  { .name = "_ZN24SearchKeyboardController9setGoTextERK7QString",              .out = nh_symoutptr(SearchKeyboardController__setGoText), .optional = true },
 
-  { .name = "_ZN16SettingContainerC1EP7QWidget",                               .out = nh_symoutptr(SettingContainer__constructor) },
+  { .name = "_ZN16SettingContainerC1EP7QWidget",                               .out = nh_symoutptr(SettingContainer__constructor), .optional = true },
 
-  { .name = "_ZN13TouchTextEditC1EP7QWidget",                                  .out = nh_symoutptr(TouchTextEdit__constructor) },
-  { .name = "_ZN13TouchTextEdit24setCustomPlaceholderTextERK7QString",         .out = nh_symoutptr(TouchTextEdit__setCustomPlaceholderText) },
+  { .name = "_ZN13TouchTextEditC1EP7QWidget",                                  .out = nh_symoutptr(TouchTextEdit__constructor), .optional = true },
+  { .name = "_ZN13TouchTextEdit24setCustomPlaceholderTextERK7QString",         .out = nh_symoutptr(TouchTextEdit__setCustomPlaceholderText), .optional = true },
 
-  { .name = "_ZN10PowerTimerC1ERK7QStringP7QObject",                           .out = nh_symoutptr(PowerTimer__constructor) },
-  { .name = "_ZN10PowerTimer6fireAtERK9QDateTime",                             .out = nh_symoutptr(PowerTimer__fireAt) },
-  { .name = "_ZNK10PowerTimer13timeRemainingEv",                               .out = nh_symoutptr(PowerTimer__timeRemaining) },
+  { .name = "_ZN10PowerTimerC1ERK7QStringP7QObject",                           .out = nh_symoutptr(PowerTimer__constructor), .optional = true },
+  { .name = "_ZN10PowerTimer6fireAtERK9QDateTime",                             .out = nh_symoutptr(PowerTimer__fireAt), .optional = true },
+  { .name = "_ZNK10PowerTimer13timeRemainingEv",                               .out = nh_symoutptr(PowerTimer__timeRemaining), .optional = true },
 
   { .name = "_ZN13MainNavButtonC1EP7QWidget",                .out = nh_symoutptr(MainNavButton__constructor),     .desc = "Home screen StoryGraph menu button", .optional = true },
   { .name = "_ZN13MainNavButton9setPixmapERK7QString",        .out = nh_symoutptr(MainNavButton__setPixmap),       .desc = "Home screen StoryGraph menu button", .optional = true },
@@ -443,8 +445,81 @@ void showStorygraphHomeMenu(QWidget *anchor) {
   menu->popup(pos);
 }
 
+auto const present = [](auto... symbols) { return ((symbols != nullptr) && ...); };
+
+auto const nativeTypesValid = [](auto... names) { return (nh_native_type(names).isValid() && ...); };
+
+auto const keepExecutable = [](void **out) {
+  if (*out && !nh_native_range(*out, 2, PF_R | PF_X)) {
+    nh_log("Symbol at %p is not in executable memory, ignoring it", *out);
+    *out = nullptr;
+  }
+};
+
+auto const evaluateFeatures = [] {
+  for (nh_hook *hook = NickelStorygraphHook; hook->sym; hook++) {
+    keepExecutable(hook->out);
+  }
+  for (nh_dlsym *sym = NickelStorygraphDlsym; sym->name; sym++) {
+    keepExecutable(sym->out);
+  }
+
+  using Features::Group;
+
+  bool const coreUi = present(MainWindowController__sharedInstance, MainWindowController__currentView,
+                              MainWindowController__pushView);
+
+  bool const dialogs =
+      coreUi &&
+      present(ConfirmationDialogFactory__showErrorDialog, ConfirmationDialogFactory__getConfirmationDialog,
+              ConfirmationDialog__setTitle, ConfirmationDialog__setText, ConfirmationDialog__setAcceptButtonText,
+              ConfirmationDialog__setRejectButtonText, ConfirmationDialog__showCloseButton, N3DialogFactory__getDialog,
+              N3Dialog__disableCloseButton, N3Dialog__enableBackButton, N3Dialog__setTitle, N3Dialog__keyboardFrame,
+              N3Dialog__enableFullViewMode, N3Dialog__showKeyboard, N3Dialog__hideKeyboard, TouchLabel__constructor,
+              TouchLabel__setHitStateEnabled, N3ButtonLabel__constructor, TouchCheckBox__constructor,
+              NickelTouchMenu__constructor, NickelTouchMenu__showDecoration, MenuTextItem__constructor,
+              MenuTextItem__setText, MenuTextItem__setSelected, MenuTextItem__registerForTapGestures,
+              TouchLineEdit__constructor, TouchTextEdit__constructor, TouchTextEdit__setCustomPlaceholderText,
+              KeyboardReceiver__constructor, KeyboardReceiver__TextEdit_constructor, KeyboardFrame__createKeyboard,
+              SearchKeyboardController__setReceiver, SearchKeyboardController__setGoText,
+              SettingContainer__constructor) &&
+      nativeTypesValid("TouchLabel", "N3ButtonLabel", "TouchCheckBox", "NickelTouchMenu", "MenuTextItem",
+                       "KeyboardReceiver", "TouchLineEdit", "SettingContainer", "TouchTextEdit");
+
+  bool const network = present(WirelessWorkflowManager__sharedInstance, WirelessWorkflowManager__isInternetAccessible,
+                               WirelessWorkflowManager__connectWireless,
+                               WirelessWorkflowManager__connectWirelessSilently, WirelessManager__sharedInstance);
+
+  bool const cli = Install::cliReady();
+
+  bool const reading = dialogs && network && cli &&
+                       present(ReadingController__setVolume, Content__getId, Content__getTitle,
+                               Content__getAttribution, ReadingView__getCalculatedReadProgress);
+
+  bool const toolbar = reading && (ReadingMenuView__constructor || ReadingMenuView__constructor_2);
+
+  bool const homeNav = dialogs && network && cli &&
+                       present(MainNavView__constructor, MainNavButton__constructor, MainNavButton__setPixmap,
+                               MainNavButton__setActivePixmap, MainNavButton__setText) &&
+                       nativeTypesValid("MainNavButton");
+
+  bool const dailySync = reading && present(PowerTimer__constructor, PowerTimer__fireAt, PowerTimer__timeRemaining) &&
+                         nativeTypesValid("PowerTimer");
+
+  Features::set(Group::CoreUi, coreUi);
+  Features::set(Group::Dialogs, dialogs);
+  Features::set(Group::Network, network);
+  Features::set(Group::Reading, reading);
+  Features::set(Group::Toolbar, toolbar);
+  Features::set(Group::HomeNav, homeNav);
+  Features::set(Group::DailySync, dailySync);
+  Features::set(Group::UkLocale, SupportedLocales__supportedLocales != nullptr);
+  Features::log();
+};
+
 int nickelstorygraph_init() {
   Install::run();
+  evaluateFeatures();
 
   void *nmHandle = dlopen("/usr/local/Kobo/imageformats/libnm.so", RTLD_NOLOAD | RTLD_LAZY);
   if (nmHandle) {
@@ -479,6 +554,22 @@ void handleStackedWidgetDestroyed() { stackedWidget = nullptr; }
 extern "C" __attribute__((visibility("default"))) void
 _nh_ReadingController__setVolume(ReadingController *_this, Volume *volume, Bookmark *bookmark) {
   nh_log("ReadingController::setVolume(%p, %p, %p)", _this, volume, bookmark);
+
+  if (!Features::enabled(Features::Group::Reading)) {
+    static bool reported = false;
+    if (!reported && !Install::cliReady() && Features::enabled(Features::Group::Dialogs)) {
+      reported = true;
+      ConfirmationDialogFactory__showErrorDialog(
+          "StoryGraph", "NickelStorygraph could not install its helper program in .adds/NickelStorygraph. Syncing is "
+                        "disabled. Please check the storage and restart the device.");
+    }
+    if (hcSetVolume) {
+      hcSetVolume(_this, volume, bookmark);
+    } else {
+      ReadingController__setVolume(_this, volume, bookmark);
+    }
+    return;
+  }
 
   SyncController *syncController = SyncController::getInstance();
   syncController->contentId = Content__getId(volume);
@@ -542,6 +633,9 @@ extern "C" __attribute__((visibility("default"))) void _nh_ReadingMenuView__cons
     hcReadingMenuViewConstructor(_this, parent, unknown);
   else
     ReadingMenuView__constructor(_this, parent, unknown);
+  if (!Features::enabled(Features::Group::Toolbar)) {
+    return;
+  }
   nh_log("ReadingMenuView::ReadingMenuView original returned, injecting");
   injectMenuWidget(parent);
   nh_log("ReadingMenuView::ReadingMenuView inject done");
@@ -555,6 +649,9 @@ _nh_ReadingMenuView__constructor_2(ReadingMenuView *_this, QWidget *parent, QByt
     hcReadingMenuViewConstructor2(_this, parent, unknownArray, unknownBool);
   else
     ReadingMenuView__constructor_2(_this, parent, unknownArray, unknownBool);
+  if (!Features::enabled(Features::Group::Toolbar)) {
+    return;
+  }
   injectMenuWidget(parent);
 }
 
@@ -577,8 +674,8 @@ _nh_MainNavView__constructor(MainNavView *_this, QWidget *parent) {
   // above already ran NickelMenu's real button-adding logic against this same
   // MainNavView/QHBoxLayout, so this is just a second widget landing in the
   // same layout, not a rematch over the hook slot.
-  if (!MainNavButton__constructor || !MainNavButton__setPixmap || !MainNavButton__setActivePixmap || !MainNavButton__setText) {
-    nh_log("_nh_MainNavView__constructor: missing MainNavButton symbols, skipping");
+  if (!Features::enabled(Features::Group::HomeNav)) {
+    nh_log("_nh_MainNavView__constructor: homeNav feature off, skipping");
     return;
   }
 
@@ -588,7 +685,7 @@ _nh_MainNavView__constructor(MainNavView *_this, QWidget *parent) {
     return;
   }
 
-  MainNavButton *btn = reinterpret_cast<MainNavButton *>(calloc(1, 256));
+  MainNavButton *btn = reinterpret_cast<MainNavButton *>(nh_native_storage("MainNavButton"));
   if (!btn) return;
 
   MainNavButton__constructor(btn, parent);
