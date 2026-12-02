@@ -1130,7 +1130,7 @@ fn pane_is_private(pane: scraper::ElementRef) -> bool {
 fn scrape_shelf_section(doc: &Html, container_selector: &str, status: &str) -> Vec<ReadingBook> {
   let container_sel = Selector::parse(container_selector).expect("valid");
   let pane_sel      = Selector::parse(".book-pane").expect("valid");
-  let title_sel     = Selector::parse("h3.font-bold a").expect("valid");
+  let title_sel     = Selector::parse(r#"h3 a[href^="/books/"]"#).expect("valid");
   let author_sel    = Selector::parse(r#"a[href^="/authors/"]"#).expect("valid");
   let progress_sel  = Selector::parse("input.read-status-last-reached-percent").expect("valid");
   let edition_sel   = Selector::parse(".toggle-edition-info-link").expect("valid");
@@ -1844,7 +1844,7 @@ fn find_on_shelf_in(html: &str, query_title: &str) -> Option<(String, u32)> {
   let doc = Html::parse_document(html);
 
   let pane_sel     = Selector::parse(".book-pane").expect("valid");
-  let title_sel    = Selector::parse("h3.font-bold a").expect("valid");
+  let title_sel    = Selector::parse(r#"h3 a[href^="/books/"]"#).expect("valid");
   let progress_sel = Selector::parse("input.read-status-last-reached-percent").expect("valid");
 
   let mut best: Option<(String, f32, u32)> = None;
@@ -2238,5 +2238,50 @@ mod tests {
   fn profile_slug_ignores_old_users_links_and_sub_paths() {
     assert_eq!(profile_slug(r#"<a href="/users/reader42">x</a>"#), None);
     assert_eq!(profile_slug(r#"<a href="/profile/edit/reader42">x</a>"#), None);
+  }
+
+  const SHELF_FIXTURE: &str = r#"
+    <div class="read-books"><span class="read-books-panes">
+      <div class="book-pane" id="book_aaa" data-book-id="aaa" data-author-ids="x1">
+        <div class="book-cover"><a href="/books/aaa"><img src="https://cdn.example/aaa"></a></div>
+        <div class="book-title-author-and-series">
+          <h3 class="font-semibold text-xl"><span class="text-red-700"></span><a href="/books/aaa">First Book</a>
+          <p><a href="/authors/x1">Some Author</a></p>
+        </div>
+        <p><span class="toggle-edition-info-link" data-book-id="aaa">281 pages<span> • </span>paperback<span> • </span>2022
+        </span></p>
+        <button class="progress-bar" data-book-id="aaa"><span style="width: 4%"></span></button>
+        <input class="read-status-last-reached-percent" value="4" type="hidden">
+      </div>
+    </span></div>
+    <div class="paused-books mt-5 hidden"><div class="paused-books-panes">
+      <div class="book-pane" id="book_bbb" data-book-id="bbb" data-author-ids="x2">
+        <div class="book-title-author-and-series">
+          <h3 class="font-semibold text-xl"><a href="/books/bbb">Second Book</a>
+          <p><a href="/authors/x2">Other Author</a></p>
+        </div>
+        <div data-remove-book-target="modal"><h3 class="text-lg font-semibold mb-4">Remove Book</h3></div>
+      </div>
+    </div></div>"#;
+
+  #[test]
+  fn shelf_sections_read_semibold_titles() {
+    let doc = Html::parse_document(SHELF_FIXTURE);
+    let reading = scrape_shelf_section(&doc, ".read-books", "reading");
+    assert_eq!(reading.len(), 1);
+    assert_eq!(reading[0].id, "aaa");
+    assert_eq!(reading[0].title, "First Book");
+    assert_eq!(reading[0].author, "Some Author");
+    assert_eq!(reading[0].progress_percent, 4);
+    assert_eq!((reading[0].pages, reading[0].format.as_str(), reading[0].year), (281, "paperback", 2022));
+    let paused = scrape_shelf_section(&doc, ".paused-books-panes", "paused");
+    assert_eq!(paused.len(), 1);
+    assert_eq!(paused[0].title, "Second Book");
+    assert_eq!(paused[0].status, "paused");
+  }
+
+  #[test]
+  fn find_on_shelf_reads_semibold_titles() {
+    assert_eq!(find_on_shelf_in(SHELF_FIXTURE, "First Book").map(|(id, _)| id).as_deref(), Some("aaa"));
   }
 }
