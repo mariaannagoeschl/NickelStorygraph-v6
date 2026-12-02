@@ -10,11 +10,6 @@ constexpr char const *payload_cli = ":/nickelstorygraph/payload/cli";
 constexpr char const *payload_config_example = ":/nickelstorygraph/payload/config_example.ini";
 constexpr char const *adds_directory = "/mnt/onboard/.adds/NickelStorygraph";
 
-// Cleanup target for hardcover_uninstall(): earlier builds dropped a
-// "StoryGraph" entry into NickelMenu's own config directory; no longer
-// written, but still removed on uninstall in case it's present.
-constexpr char const *nickelmenu_config_entry = "/mnt/onboard/.adds/nm/storygraph";
-
 constexpr char const *arrow_backward = ":/images/reading/global_backward.png";
 constexpr char const *arrow_down = ":/images/widgets/settings_date_time_down.png";
 constexpr char const *arrow_forward = ":/images/reading/global_forward.png";

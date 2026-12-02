@@ -1,6 +1,4 @@
-﻿#include <dlfcn.h>
-
-#include <QApplication>
+﻿#include <QApplication>
 #include <QFont>
 #include <QHBoxLayout>
 #include <QImage>
@@ -269,67 +267,9 @@ bool hardcover_uninstall() {
   nh_delete_file(Files::cli);
   nh_delete_file(Files::config_example);
   nh_delete_dir(Files::adds_directory);
-  nh_delete_file(Files::nickelmenu_config_entry);
 
   return true;
 }
-
-// --- NickelMenu coexistence ---
-//
-// NickelMenu hooks the same MainNavView constructor we do to add its own tab
-// bar button. NickelHook's GOT-patching has no chaining: whichever mod
-// installs its hook last wins the slot outright and the other's button
-// silently never appears. We detect NickelMenu (its hook symbol is visible
-// process-wide once its plugin is loaded) and, when present, call its hook
-// function directly instead of the true original - this runs its real
-// button-adding logic (which itself calls through to the true original) and
-// leaves us free to add our own button afterward, since both just land as
-// separate widgets in the same tab bar layout.
-
-static bool nickelMenuDetected = false;
-
-// NickelMenu hooks the exact same MainNavView constructor symbol we do (its
-// own tab bar button injection, "_nm_menu_hook2" in NickelMenu's source).
-// NickelHook's GOT-patching has no chaining - only the mod whose library
-// loads (and thus hooks) LAST is ever actually invoked by libnickel; the
-// other mod's hook function is never called at all. Whenever nickelMenuDetected
-// is true, we are deterministically the one libnickel calls (we load after
-// NickelMenu alphabetically), and NickelMenu's own hook (and therefore its
-// own button) would otherwise never run. Calling it ourselves - it calls
-// through to the true original constructor itself before adding its button
-// - restores it.
-//
-// Resolving "_nm_menu_hook2" isn't as simple as dlsym(RTLD_DEFAULT, ...):
-// Nickel loads these .so files as generic Qt image-format plugins, and Qt's
-// plugin loader dlopen()s them with the default RTLD_LOCAL (it only asks
-// for RTLD_GLOBAL when QLibrary::ExportExternalSymbolsHint is set, which
-// Nickel's plugin scan doesn't do). RTLD_LOCAL means NickelMenu's exported
-// symbols are invisible to a dlsym(RTLD_DEFAULT, ...) call made from a
-// different shared object, even once it's fully loaded - so that lookup
-// always silently fails. Instead we reopen NickelMenu's library by its
-// exact install path with RTLD_NOLOAD (glibc matches already-loaded objects
-// by name before touching the filesystem, so this works even if NickelHook's
-// own crash-failsafe has the file transiently renamed away) and resolve the
-// symbol against that handle directly, which searches its symbol table
-// regardless of RTLD_LOCAL.
-typedef void (*NmMenuHook2)(QWidget *, QWidget *);
-static NmMenuHook2 nmMenuHook2 = nullptr;
-
-// --- NickelHardcover coexistence ---
-//
-// Same problem as NickelMenu above, but for NickelHardcover: this project was
-// forked from it and still hooks the exact same ReadingController::setVolume
-// and ReadingMenuView constructor symbols. libstorygraph.so loads after
-// libhardcover.so alphabetically, so ours are the hooks libnickel calls and
-// NickelHardcover's progress sync and reading menu button silently never run.
-// When it's loaded, we call its hooks in place of the true originals (they
-// call through to the true originals themselves), the same way we call
-// nmMenuHook2 above.
-//
-// SupportedLocales is deliberately not chained: both mods' hooks insert the
-// same "English (UK)" entry, so calling both would list it twice.
-typedef void (*HcSetVolume)(ReadingController *, Volume *, Bookmark *);
-static HcSetVolume hcSetVolume = nullptr;
 
 // The home screen tab bar button, cached so toggling "Show StoryGraph button
 // on home screen" in Settings can show/hide it immediately rather than
@@ -514,20 +454,6 @@ int nickelstorygraph_init() {
   Install::run();
   evaluateFeatures();
 
-  void *nmHandle = dlopen("/usr/local/Kobo/imageformats/libnm.so", RTLD_NOLOAD | RTLD_LAZY);
-  if (nmHandle) {
-    nmMenuHook2 = reinterpret_cast<NmMenuHook2>(dlsym(nmHandle, "_nm_menu_hook2"));
-    dlclose(nmHandle);
-  }
-  nickelMenuDetected = nmMenuHook2 != nullptr;
-  nh_log("nickelstorygraph_init: nickelMenuDetected=%s", nickelMenuDetected ? "true" : "false");
-
-  void *hcHandle = dlopen("/usr/local/Kobo/imageformats/libhardcover.so", RTLD_NOLOAD | RTLD_LAZY);
-  if (hcHandle) {
-    hcSetVolume = reinterpret_cast<HcSetVolume>(dlsym(hcHandle, "_nh_ReadingController__setVolume"));
-    dlclose(hcHandle);
-  }
-  nh_log("nickelstorygraph_init: hcSetVolume=%p", (void *)hcSetVolume);
 
   return 0;
 }
@@ -538,6 +464,16 @@ NickelHook(.init = &nickelstorygraph_init, .info = &NickelStorygraph, .hook = Ni
 QStackedWidget *stackedWidget = nullptr;
 
 void handleStackedWidgetDestroyed() { stackedWidget = nullptr; }
+
+auto const findStackedAncestor = [](QWidget *view) -> QStackedWidget * {
+  for (QWidget *w = view ? view->parentWidget() : nullptr; w; w = w->parentWidget()) {
+    nh_log("findStackedAncestor: %s \"%s\"", w->metaObject()->className(), qPrintable(w->objectName()));
+    if (auto *stack = qobject_cast<QStackedWidget *>(w)) {
+      return stack;
+    }
+  }
+  return nullptr;
+};
 
 extern "C" __attribute__((visibility("default"))) void
 _nh_ReadingController__setVolume(ReadingController *_this, Volume *volume, Bookmark *bookmark) {
@@ -551,11 +487,7 @@ _nh_ReadingController__setVolume(ReadingController *_this, Volume *volume, Bookm
           "StoryGraph", "NickelStorygraph could not install its helper program in .adds/NickelStorygraph. Syncing is "
                         "disabled. Please check the storage and restart the device.");
     }
-    if (hcSetVolume) {
-      hcSetVolume(_this, volume, bookmark);
-    } else {
-      ReadingController__setVolume(_this, volume, bookmark);
-    }
+    ReadingController__setVolume(_this, volume, bookmark);
     return;
   }
 
@@ -571,27 +503,20 @@ _nh_ReadingController__setVolume(ReadingController *_this, Volume *volume, Bookm
   QWidget *cv = MainWindowController__currentView(mwc);
 
   if (!stackedWidget) {
-    QWidget *parent = cv ? cv->parentWidget() : nullptr;
-    if (parent && QString(parent->metaObject()->className()) == "QStackedWidget") {
-      stackedWidget = static_cast<QStackedWidget *>(parent);
+    nh_log("ReadingController::setVolume currentView=%s \"%s\"", cv ? cv->metaObject()->className() : "null",
+           cv ? qPrintable(cv->objectName()) : "");
+    if (QStackedWidget *found = findStackedAncestor(cv)) {
+      stackedWidget = found;
       nh_log("ReadingController::setVolume connecting stackedWidget=%p", stackedWidget);
       QObject::connect(stackedWidget, &QStackedWidget::currentChanged, SyncController::getInstance(),
                        &SyncController::currentViewIndexChanged);
       QObject::connect(stackedWidget, &QObject::destroyed, handleStackedWidgetDestroyed);
     } else {
-      nh_log("Error: expected QStackedWidget, got %s", parent ? parent->metaObject()->className() : "null");
+      nh_log("Error: no QStackedWidget above current view");
     }
   }
 
-  if (hcSetVolume) {
-    // NickelHardcover's hook calls through to the true original itself - see
-    // the NickelHardcover coexistence comment above.
-    nh_log("ReadingController::setVolume calling NickelHardcover's hook");
-    hcSetVolume(_this, volume, bookmark);
-  } else {
-    nh_log("ReadingController::setVolume calling original");
-    ReadingController__setVolume(_this, volume, bookmark);
-  }
+  ReadingController__setVolume(_this, volume, bookmark);
   nh_log("ReadingController::setVolume original returned");
 }
 
@@ -630,23 +555,9 @@ extern "C" __attribute__((visibility("default"))) void _nh_ReadingMenuView__cons
 
 extern "C" __attribute__((visibility("default"))) void
 _nh_MainNavView__constructor(MainNavView *_this, QWidget *parent) {
-  nh_log("MainNavView::MainNavView(%p, %p) nickelMenuDetected=%s nmMenuHook2=%p", _this, parent,
-         nickelMenuDetected ? "true" : "false", (void *)nmMenuHook2);
+  nh_log("MainNavView::MainNavView(%p, %p)", _this, parent);
+  MainNavView__constructor(_this, parent);
 
-  if (nmMenuHook2) {
-    // We're guaranteed to be the hook libnickel actually calls whenever
-    // NickelMenu is detected (see nmMenuHook2 comment above) - call its own
-    // hook instead of the true original so its own tab bar button still
-    // gets added; it calls through to the true original itself.
-    nmMenuHook2(_this, parent);
-  } else {
-    MainNavView__constructor(_this, parent);
-  }
-
-  // Adds our own tab bar button even when NickelMenu is present - nmMenuHook2
-  // above already ran NickelMenu's real button-adding logic against this same
-  // MainNavView/QHBoxLayout, so this is just a second widget landing in the
-  // same layout, not a rematch over the hook slot.
   if (!Features::enabled(Features::Group::HomeNav)) {
     nh_log("_nh_MainNavView__constructor: homeNav feature off, skipping");
     return;

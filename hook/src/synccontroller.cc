@@ -144,6 +144,7 @@ int SyncController::getReadProgress() { return queue->getReadProgress(contentId)
 
 void SyncController::manualSync() {
   nh_log("SyncController::manualSync()");
+  queue->updateReadProgress(contentId);
   queue->run(contentId, true);
 }
 

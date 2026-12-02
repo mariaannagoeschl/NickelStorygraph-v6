@@ -15,7 +15,11 @@ SyncQueue::SyncQueue(QObject *parent) : QObject(parent) {};
 void SyncQueue::updateReadProgress(QString contentId) {
   MainWindowController *mwc = MainWindowController__sharedInstance();
   QWidget *cv = MainWindowController__currentView(mwc);
-  if (!cv) return;
+  if (!cv || !ReadingView__getCalculatedReadProgress) return;
+  if (cv->objectName() != "ReadingView") {
+    nh_log("Update %s skipped, current view is %s", qPrintable(contentId), qPrintable(cv->objectName()));
+    return;
+  }
 
   int progress = ReadingView__getCalculatedReadProgress(cv);
   if (progress == 99) {
