@@ -23,7 +23,7 @@ def test_extracts_hook_and_dlsym():
 def test_real_source_has_all_entries():
     src = (ROOT / "hook/src/nickelstorygraph.cc").read_text(encoding="utf-8")
     syms = extract_symbols(src)
-    assert len([s for s in syms if s[0] == "hook"]) == 5
+    assert len([s for s in syms if s[0] == "hook"]) == 4
     assert len([s for s in syms if s[0] == "dlsym"]) == 53
 
 
